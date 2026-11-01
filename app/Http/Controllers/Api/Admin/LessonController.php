@@ -16,6 +16,7 @@ use App\SkiSchool\Notifications\CreatedLesson;
 use App\SkiSchool\Transformers\LessonTransformer;
 use Exception;
 use Illuminate\Database\QueryException;
+use App\SkiSchool\LessonsCache;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -39,12 +40,10 @@ class LessonController extends ApiController
      */
     public function index(LessonFilter $filter)
     {
-        if (Cache::has('lessons_' . json_encode($filter->getFilters()))) {
-            $lessons = Cache::get('lessons_' . json_encode($filter->getFilters()));
-        } else {
-            $lessons = Lesson::filter($filter)->get();
-            Cache::put('lessons_' . json_encode($filter->getFilters()), $lessons, 600);
-        }
+        $key = LessonsCache::key($filter->getFilters());
+        $lessons = Cache::remember($key, 600, function () use ($filter) {
+            return Lesson::filter($filter)->get();
+        });
 
         return $this->respondWithTransformer($lessons);
     }
@@ -58,11 +57,16 @@ class LessonController extends ApiController
     public function store(CreateLesson $request)
     {
         $lesson = $request->get('lesson');
-        $client = $lesson['client'];
-        if (!isset($client['id'])) {
+        $isTimeOff = $request->boolean('lesson.is_time_off');
+        $client = $lesson['client'] ?? [];
+
+        if ($isTimeOff) {
+            $client = $this->queryOrCreateReservedClient();
+        } elseif (!isset($client['id'])) {
             // If the name is Xxx or similar, it is reserved for "free time" client
-            if (in_array(strtolower($client['name']), explode(',', env('FREE_TIME_CLIENT_NAME_CHECK', 'xxx')))) {
+            if (in_array(strtolower($client['name']), explode(',', config('skischool.free_time_client_name_check')))) {
                 $client = $this->queryOrCreateReservedClient();
+                $isTimeOff = true;
             } else {
                 try {
                     $client = $this->createClient($client);
@@ -88,7 +92,7 @@ class LessonController extends ApiController
             'to' => $lesson['to'],
             'name' => !isset($lesson['name']) ? ucwords($client['name']) : ucwords($lesson['name']),
             'type' => $lesson['type'],
-            'price' => $lesson['price'],
+            'price' => $isTimeOff ? 0 : $lesson['price'],
             'persons_count' => !empty($lesson['persons_count']) ? $lesson['persons_count'] : 1,
             'note' => !empty($lesson['note']) ? $lesson['note'] : null,
             'status' => Lesson::TYPE_UNPAID,
@@ -100,7 +104,7 @@ class LessonController extends ApiController
             $instructor->notify(new CreatedLesson($result));
         }
 
-        Cache::clear();
+        LessonsCache::invalidate();
         return $this->respondWithTransformer($result);
     }
 
@@ -122,6 +126,9 @@ class LessonController extends ApiController
             return $this->respondError('Instructor not found', 404);
         }
 
+        $client = $newLesson['client'] ?? null;
+        $isTimeOff = array_key_exists('is_time_off', $newLesson) ? $request->boolean('lesson.is_time_off') : null;
+
         $newLesson = [
             'from' => $newLesson['from'],
             'to' => $newLesson['to'],
@@ -142,6 +149,26 @@ class LessonController extends ApiController
         if (!empty($request->get('lesson')['status'])) {
             $newLesson['status'] = $request->get('lesson')['status'];
         }
+
+        if ($isTimeOff === true) {
+            $newLesson['client_id'] = $this->queryOrCreateReservedClient()->id;
+            $newLesson['price'] = 0;
+        } elseif ($isTimeOff === false && $lesson->client_id === $this->queryOrCreateReservedClient()->id) {
+            // Turning time off back into a real lesson needs a real client.
+            if (empty($client['id']) && empty($client['name'])) {
+                return $this->respondError('Client is required when time off is turned off', 422);
+            }
+            try {
+                $clientModel = isset($client['id']) ? Client::find($client['id']) : $this->createClient($client);
+            } catch (QueryException $e) {
+                return $this->respondInternalError('Problem creating client: ' . $e->getMessage());
+            }
+            if (empty($clientModel)) {
+                return $this->respondError('Client not found', 404);
+            }
+            $newLesson['client_id'] = $clientModel->id;
+        }
+
         $oldLesson = $lesson->toArray();
 
         if ($lesson->update($newLesson)) {
@@ -166,7 +193,7 @@ class LessonController extends ApiController
                 return $this->respondError($e->getMessage(), 422);
             }
         }
-        Cache::clear();
+        LessonsCache::invalidate();
 
         return $this->respondWithTransformer($lesson);
     }
@@ -181,6 +208,7 @@ class LessonController extends ApiController
     public function destroy(DeleteLesson $request, Lesson $lesson)
     {
         $lesson->delete();
+        LessonsCache::invalidate();
 
         return $this->respondSuccess();
     }
@@ -207,6 +235,7 @@ class LessonController extends ApiController
         }
 
         Lesson::whereIn('id', $lessons['ids'])->update($update);
+        LessonsCache::invalidate();
 
         return $this->respondSuccess();
     }
@@ -214,12 +243,12 @@ class LessonController extends ApiController
     private function queryOrCreateReservedClient(): Client
     {
         $client = Client::query()
-            ->where('name', '=', env('FREE_TIME_CLIENT_NAME', 'Xxx'))
+            ->where('name', '=', config('skischool.free_time_client_name'))
             ->first();
         // First time create
         if (!isset($client)) {
             $client = Client::create([
-                'name' => env('FREE_TIME_CLIENT_NAME', 'Xxx'),
+                'name' => config('skischool.free_time_client_name'),
                 'email' => null,
                 'phone' => null,
                 'phone_2' => null,

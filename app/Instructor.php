@@ -4,6 +4,7 @@ namespace App;
 
 use App\SkiSchool\Filters\Admin\PayoutFilter;
 use App\SkiSchool\Filters\Filterable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -12,7 +13,7 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 class Instructor extends Authenticatable implements JWTSubject
 {
 
-    use Filterable, SoftDeletes, Notifiable;
+    use HasFactory, Filterable, SoftDeletes, Notifiable;
 
     /**
      * The attributes that are mass assignable.

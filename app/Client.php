@@ -3,12 +3,13 @@
 namespace App;
 
 use App\SkiSchool\Filters\Filterable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Client extends Authenticatable
 {
 
-    use Filterable;
+    use HasFactory, Filterable;
 
     /**
      * The attributes that are mass assignable.

@@ -50,7 +50,7 @@ class InstructorController extends ApiController
 
         $request = $request->get('instructor');
         $instructor = new Instructor();
-        $instructor->password = Hash::make($request['password']);
+        $instructor->password = $request['password'];
         $instructor->email = $request['email'];
         $instructor->phone = $request['phone'];
         $instructor->name = $request['name'];

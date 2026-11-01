@@ -1,14 +1,12 @@
 <?php
 
-namespace Database;
+namespace Database\Seeders;
 
+use App\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-
-    protected $totalUsers = 1;
-
     /**
      * Seed the application's database.
      *
@@ -16,6 +14,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        factory(\App\User::class)->times($this->totalUsers)->create();
+        User::factory()->create();
     }
 }

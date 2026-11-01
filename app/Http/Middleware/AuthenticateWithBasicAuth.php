@@ -16,8 +16,8 @@ class AuthenticateWithBasicAuth extends Middleware
         $has_supplied_credentials = !(empty($_SERVER['PHP_AUTH_USER']) && empty($_SERVER['PHP_AUTH_PW']));
         $is_not_authenticated = (
             !$has_supplied_credentials ||
-            $_SERVER['PHP_AUTH_USER'] != env('PULSE_USERNAME') ||
-            $_SERVER['PHP_AUTH_PW']   != env('PULSE_PASSWORD')
+            $_SERVER['PHP_AUTH_USER'] != config('skischool.pulse_username') ||
+            $_SERVER['PHP_AUTH_PW']   != config('skischool.pulse_password')
         );
         if ($is_not_authenticated) {
             header('HTTP/1.1 401 Authorization Required');

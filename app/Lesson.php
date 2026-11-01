@@ -3,13 +3,14 @@
 namespace App;
 
 use App\SkiSchool\Filters\Filterable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Lesson extends Model
 {
 
-    use Filterable, SoftDeletes;
+    use HasFactory, Filterable, SoftDeletes;
 
     const TYPE_PAID = 'paid';
     const TYPE_UNPAID = 'unpaid';
@@ -22,6 +23,16 @@ class Lesson extends Model
     protected $fillable = [
         'from', 'to', 'name', 'type', 'price', 'persons_count', 'status', 'note', 'instructor_id', 'client_id'
     ];
+
+    /**
+     * Exclude lessons which only block the instructor's time ("time off").
+     */
+    public function scopeExcludeTimeOff($query)
+    {
+        return $query->whereHas('client', function ($client) {
+            $client->where('name', '<>', config('skischool.free_time_client_name'));
+        });
+    }
 
     public function instructor()
     {

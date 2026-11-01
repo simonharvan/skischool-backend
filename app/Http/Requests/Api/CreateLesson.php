@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api;
 
+use Illuminate\Validation\Rule;
+
 class CreateLesson extends ApiRequest
 {
     /**
@@ -21,16 +23,21 @@ class CreateLesson extends ApiRequest
      */
     public function rules()
     {
+        $timeOff = $this->boolean('lesson.is_time_off');
+        $hasClientName = !empty($this->input('lesson.client.name'));
+        $hasClientId = !empty($this->input('lesson.client.id'));
+
         return [
+            'is_time_off' => 'boolean',
             'from' => 'required|date',
             'to' => 'required|date',
             'name' => 'string|max:255',
             'type' => 'required|in:ski,snb',
-            'price' => 'required|numeric',
+            'price' => [Rule::requiredIf(!$timeOff), 'numeric'],
             'persons_count' => 'numeric|min:1|max:4',
             'note' => 'string',
-            'client.id' => 'required_without:client.name|numeric',
-            'client.name' => 'required_without:client.id|string',
+            'client.id' => [Rule::requiredIf(!$timeOff && !$hasClientName), 'numeric'],
+            'client.name' => [Rule::requiredIf(!$timeOff && !$hasClientId), 'string'],
             'client.email' => 'email',
             'client.phone' => 'string',
             'client.phone_2' => 'string',

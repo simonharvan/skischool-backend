@@ -9,6 +9,7 @@ use App\Instructor;
 use App\LessonPayout;
 use App\Payout;
 use App\SkiSchool\Filters\Admin\PayoutFilter;
+use App\SkiSchool\LessonsCache;
 use App\SkiSchool\Transformers\PayoutTransformer;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +79,7 @@ class PayoutController extends ApiController
             }
 
             DB::commit();
+            LessonsCache::invalidate();
         } catch (Exception $e) {
             DB::rollback();
             return $this->respondError($e->getMessage(), 422);
@@ -94,7 +96,7 @@ class PayoutController extends ApiController
     private function getLessonsAndStats(Instructor $instructor, PayoutFilter $filter)
     {
         $lessons = $instructor->lessons()
-            ->where('name', '<>', env('FREE_TIME_CLIENT_NAME', 'Xxx'))
+            ->excludeTimeOff()
             ->filter($filter)
             ->get();
         $payouts = $instructor->payouts()->get();

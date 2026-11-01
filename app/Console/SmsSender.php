@@ -20,7 +20,7 @@ class SmsSender
 
     public function __construct()
     {
-        $connection = new ConnectionStream(env('BULK_GATE_APP_ID', 0), env('BULK_GATE_APP_TOKEN', ''));
+        $connection = new ConnectionStream(config('skischool.bulk_gate_app_id'), config('skischool.bulk_gate_app_token'));
 
         $this->sender = new MessageSender($connection);
     }

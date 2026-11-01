@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,9 +17,6 @@ Route::group(['namespace' => 'Api'], function () {
     Route::group(['namespace' => 'Admin', 'prefix' => 'admin'], function () {
         Route::post('auth/login', ['as' => 'admin.login', 'uses' => 'AuthController@login']);
         Route::group(['middleware' => ['assign.guard:api', 'auth.api']], function () {
-            Route::get('/run-migrations', function () {
-                return Artisan::call('migrate', ["--force" => true ]);
-            });
             Route::get('/me','AuthController@me');
 
             Route::post('auth/logout', 'AuthController@logout');

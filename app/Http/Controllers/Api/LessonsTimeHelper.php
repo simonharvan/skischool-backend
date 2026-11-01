@@ -15,7 +15,7 @@ trait LessonsTimeHelper
     {
         $total = 0;
         foreach ($lessons as $lesson) {
-            $minutes = Carbon::parse($lesson->from)->diffInMinutes(Carbon::parse($lesson->to));
+            $minutes = (int) Carbon::parse($lesson->from)->diffInMinutes(Carbon::parse($lesson->to), true);
             $total = $total + $minutes;
         }
         return $total;
@@ -34,7 +34,7 @@ trait LessonsTimeHelper
             'persons_4' => 0
         ];
         foreach ($lessons as $lesson) {
-            $minutes = Carbon::parse($lesson->from)->diffInMinutes(Carbon::parse($lesson->to));
+            $minutes = (int) Carbon::parse($lesson->from)->diffInMinutes(Carbon::parse($lesson->to), true);
             $minutesByPersons['persons_' . $lesson->persons_count] += $minutes;
         }
         return $minutesByPersons;

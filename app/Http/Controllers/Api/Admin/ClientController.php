@@ -6,6 +6,7 @@ use App\Client;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\UpdateClient;
 use App\SkiSchool\Filters\Admin\ClientFilter;
+use App\SkiSchool\LessonsCache;
 use App\SkiSchool\Paginate\Paginate;
 use App\SkiSchool\Transformers\ClientTransformer;
 use Illuminate\Http\JsonResponse;
@@ -32,7 +33,7 @@ class ClientController extends ApiController
     public function index(ClientFilter $filter)
     {
         $clients = new Paginate(
-            Client::where('name', '<>', env('FREE_TIME_CLIENT_NAME', 'Xxx'))
+            Client::where('name', '<>', config('skischool.free_time_client_name'))
                 ->filter($filter)
         );
 
@@ -85,6 +86,7 @@ class ClientController extends ApiController
     {
         if ($request->has('client')) {
             $client->update($request->get('client'));
+            LessonsCache::invalidate();
         }
 
         return $this->respondWithTransformer($client);
