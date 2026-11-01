@@ -23,7 +23,7 @@ class CreateDevice extends ApiRequest
     {
         return [
             'token' => 'required|string',
-            'type' => 'required|in:android,ios',
+            'type' => 'required|in:android,ios,web',
         ];
     }
 }

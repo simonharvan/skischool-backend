@@ -52,7 +52,7 @@ abstract class Filter
      *
      * @return array
      */
-    protected function getFilters()
+    public function getFilters()
     {
         return array_filter($this->request->only($this->getFilterMethods()));
     }

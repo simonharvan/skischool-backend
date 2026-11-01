@@ -16,6 +16,7 @@ use App\SkiSchool\Notifications\CreatedLesson;
 use App\SkiSchool\Transformers\LessonTransformer;
 use Exception;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class LessonController extends ApiController
@@ -38,7 +39,12 @@ class LessonController extends ApiController
      */
     public function index(LessonFilter $filter)
     {
-        $lessons = Lesson::filter($filter)->get();
+        if (Cache::has('lessons_' . json_encode($filter->getFilters()))) {
+            $lessons = Cache::get('lessons_' . json_encode($filter->getFilters()));
+        } else {
+            $lessons = Lesson::filter($filter)->get();
+            Cache::put('lessons_' . json_encode($filter->getFilters()), $lessons, 600);
+        }
 
         return $this->respondWithTransformer($lessons);
     }
@@ -94,6 +100,7 @@ class LessonController extends ApiController
             $instructor->notify(new CreatedLesson($result));
         }
 
+        Cache::clear();
         return $this->respondWithTransformer($result);
     }
 
@@ -159,6 +166,7 @@ class LessonController extends ApiController
                 return $this->respondError($e->getMessage(), 422);
             }
         }
+        Cache::clear();
 
         return $this->respondWithTransformer($lesson);
     }

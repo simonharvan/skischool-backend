@@ -80,6 +80,7 @@ class SendLessonsUpdated extends Command
         foreach ($lessonChangesByLesson as $lessonId => $changes) {
             $lesson = Lesson::find($lessonId);
 
+            if ($le)
             $lastMessage = $lesson->messages()->get()->last();
 
             /*
