@@ -71,6 +71,8 @@ class PayoutAndStatsTest extends TestCase
         $this->lessons();
 
         $this->getJson('/api/admin/stats', $this->adminHeaders())->assertJsonPath('stats.clients', 2);
+        $today = now()->format('Y-m-d');
+        $this->getJson("/api/admin/stats?from=$today&to=$today", $this->adminHeaders())->assertJsonPath('stats.clients', 2);
         $this->getJson('/api/admin/stats?to=2000-01-01', $this->adminHeaders())->assertJsonPath('stats.clients', 0);
     }
 

@@ -35,7 +35,7 @@ class CreateLesson extends ApiRequest
             'type' => 'required|in:ski,snb',
             'price' => [Rule::requiredIf(!$timeOff), 'numeric'],
             'persons_count' => 'numeric|min:1|max:4',
-            'note' => 'string',
+            'note' => 'nullable|string',
             'client.id' => [Rule::requiredIf(!$timeOff && !$hasClientName), 'numeric'],
             'client.name' => [Rule::requiredIf(!$timeOff && !$hasClientId), 'string'],
             'client.email' => 'email',

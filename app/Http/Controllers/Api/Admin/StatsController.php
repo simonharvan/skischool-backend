@@ -37,10 +37,10 @@ class StatsController extends ApiController
     {
         $query = Client::query();
         if (!empty($filter->get('from'))) {
-            $query = $query->where('created_at', '>=', $filter->get('from'));
+            $query = $query->whereDate('created_at', '>=', $filter->get('from'));
         }
         if (!empty($filter->get('to'))) {
-            $query = $query->where('created_at', '<=', $filter->get('to'));
+            $query = $query->whereDate('created_at', '<=', $filter->get('to'));
         }
 
         $data['clients'] = $query->count();

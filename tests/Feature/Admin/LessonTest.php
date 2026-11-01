@@ -73,6 +73,12 @@ class LessonTest extends TestCase
         $this->assertDatabaseCount('lessons', 1);
     }
 
+    public function test_store_accepts_null_note_and_name()
+    {
+        $this->postJson('/api/admin/lessons', $this->payload(['note' => null]), $this->adminHeaders())
+            ->assertOk()->assertJsonPath('lesson.note', null);
+    }
+
     public function test_store_with_existing_client_id()
     {
         $client = Client::factory()->create();
