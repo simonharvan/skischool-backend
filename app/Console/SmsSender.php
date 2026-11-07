@@ -42,7 +42,7 @@ class SmsSender
         }
 
         $json = $result->jsonSerialize();
-        Log::info('SmsSender: SMS send to '. isset($json['phone_number']) ? $json['phone_number'] : '' );
+        Log::info('SmsSender: SMS send to ' . ($json['phone_number'] ?? ''));
         return true;
     }
 }

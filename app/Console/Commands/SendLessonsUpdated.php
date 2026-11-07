@@ -8,9 +8,6 @@ use App\Lesson;
 use App\LessonChange;
 use App\LessonMessage;
 use App\Message;
-use BulkGate\Message\Connection;
-use BulkGate\Sms\Sender;
-use BulkGate\Sms\Message as GateMessage;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Console\Command;
@@ -34,26 +31,12 @@ class SendLessonsUpdated extends Command
      */
     protected $description = 'Sends lessons which were just updated';
 
-    private SmsSender $sender;
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-        $this->sender = new SmsSender();
-
-    }
-
     /**
      * Execute the console command.
      *
      * @return int
      */
-    public function handle()
+    public function handle(SmsSender $sender)
     {
         $now = Carbon::now();
         $min30 = $now->subMinutes(30)->toDateTimeString();
@@ -80,7 +63,13 @@ class SendLessonsUpdated extends Command
         foreach ($lessonChangesByLesson as $lessonId => $changes) {
             $lesson = Lesson::find($lessonId);
 
-            if ($le)
+            /*
+             * The lesson may have been deleted since the change was recorded
+             */
+            if (!isset($lesson)) {
+                continue;
+            }
+
             $lastMessage = $lesson->messages()->get()->last();
 
             /*
@@ -155,7 +144,7 @@ class SendLessonsUpdated extends Command
                 continue;
             }
 
-            if ($this->sender->sendMessage($phone, $this->createText($lessonsWithChanges))) {
+            if ($sender->sendMessage($phone, $this->createText($lessonsWithChanges))) {
                 $this->storeMessages($phone, $lessonsWithChanges);
             }
         }

@@ -7,9 +7,6 @@ use App\Console\SmsSender;
 use App\Lesson;
 use App\LessonMessage;
 use App\Message;
-use BulkGate\Message\Connection;
-use BulkGate\Sms\Sender;
-use BulkGate\Sms\Message as GateMessage;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Console\Command;
@@ -33,26 +30,12 @@ class SendLessonsCreated extends Command
      */
     protected $description = 'Sends lessons which were just created';
 
-    private SmsSender $sender;
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->sender = new SmsSender();
-    }
-
     /**
      * Execute the console command.
      *
      * @return int
      */
-    public function handle()
+    public function handle(SmsSender $sender)
     {
         $now = Carbon::now();
 
@@ -88,7 +71,7 @@ class SendLessonsCreated extends Command
                 continue;
             }
 
-            if ($this->sender->sendMessage($phone, $this->createText($lessons))) {
+            if ($sender->sendMessage($phone, $this->createText($lessons))) {
                 $this->storeMessages($phone, $lessons);
             }
         }
