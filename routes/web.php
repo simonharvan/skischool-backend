@@ -13,3 +13,5 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::get('login', 'Auth\LoginController@show')->name('login');
+Route::post('login', 'Auth\LoginController@store')->middleware('throttle:10,1');
