@@ -55,12 +55,4 @@ class Handler extends ExceptionHandler
     {
         return parent::render($request, $exception);
     }
-
-    /**
-     * MCP clients need a 401 to start sign-in, never a redirect to the login page.
-     */
-    protected function shouldReturnJson($request, Throwable $e)
-    {
-        return $request->is('mcp') || parent::shouldReturnJson($request, $e);
-    }
 }

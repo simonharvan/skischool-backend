@@ -50,11 +50,6 @@ return [
             'driver' => 'jwt',
             'provider' => 'instructors',
         ],
-        // Passport tokens of the MCP server
-        'mcp' => [
-            'driver' => 'passport',
-            'provider' => 'users',
-        ],
     ],
 
 

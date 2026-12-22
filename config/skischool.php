@@ -1,12 +1,6 @@
 <?php
 
 return [
-    // Lesson and attendance times are stored as local wall-clock time, without conversion.
-    'local_timezone' => 'Europe/Bratislava',
-
-    // Stands in for an instructor who is not chosen yet; not a real person.
-    'placeholder_instructor_email' => 'docasny@instruktor.sk',
-
     // Name of the placeholder client that marks a lesson as "time off".
     'free_time_client_name' => env('FREE_TIME_CLIENT_NAME', 'Xxx'),
 

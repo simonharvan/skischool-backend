@@ -13,8 +13,6 @@
         "guzzlehttp/guzzle": "^7.4",
         "laravel-notification-channels/fcm": "^6.0",
         "laravel/framework": "^13.0",
-        "laravel/mcp": "^1.4",
-        "laravel/passport": "^13.14",
         "laravel/pulse": "^1.4",
         "laravel/telescope": "^5.10",
         "laravel/tinker": "^3.0",
