@@ -74,7 +74,7 @@ jobs:
       # The server's default php can be newer than the locked packages allow, so every
       # command names php8.5. The version check runs before the pull: if php8.5 or
       # Composer is missing, the deploy stops with the live code untouched.
-      - name: Pull and refresh caches on server
+      - name: Pull, migrate and refresh caches on server
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
@@ -88,6 +88,7 @@ jobs:
              php8.5 \"\$composer\" --version | grep '^Composer version'
              git pull --ff-only origin master
              php8.5 \"\$composer\" install --no-dev --no-interaction --optimize-autoloader
+             php8.5 artisan migrate --force
              [ -f storage/oauth-private.key ] || php8.5 artisan passport:keys
              php8.5 artisan config:cache
              php8.5 artisan route:cache
