@@ -136,6 +136,47 @@ class LessonTest extends TestCase
         $this->assertDatabaseHas('lesson_changes', ['lesson_id' => $lesson->id, 'field' => 'type']);
     }
 
+    public function test_update_paid_lesson_keeps_it_paid_and_logs_the_old_price()
+    {
+        $lesson = Lesson::factory()->create(['status' => 'paid', 'price' => 35, 'note' => null]);
+
+        $this->putJson('/api/admin/lessons/' . $lesson->id, ['lesson' => [
+            'from' => '2025-01-15 12:00:00',
+            'to' => '2025-01-15 14:00:00',
+            'price' => 65,
+            'type' => 'ski',
+            'note' => null,
+            'instructor_id' => $lesson->instructor_id,
+        ]], $this->adminHeaders())
+            ->assertOk()
+            ->assertJsonPath('lesson.status', 'paid')
+            ->assertJsonPath('lesson.price', 65);
+
+        $this->assertDatabaseHas('lesson_changes', [
+            'lesson_id' => $lesson->id, 'field' => 'price', 'old_value' => '35', 'new_value' => '65',
+        ]);
+    }
+
+    public function test_update_can_add_and_clear_a_note()
+    {
+        $lesson = Lesson::factory()->create(['note' => null]);
+        $update = fn ($note) => $this->putJson('/api/admin/lessons/' . $lesson->id, ['lesson' => [
+            'from' => $lesson->from,
+            'to' => $lesson->to,
+            'price' => $lesson->price,
+            'type' => $lesson->type,
+            'note' => $note,
+            'instructor_id' => $lesson->instructor_id,
+        ]], $this->adminHeaders());
+
+        $update('Bring a helmet')->assertOk()->assertJsonPath('lesson.note', 'Bring a helmet');
+        $update(null)->assertOk()->assertJsonPath('lesson.note', null);
+
+        $this->assertDatabaseHas('lesson_changes', [
+            'lesson_id' => $lesson->id, 'field' => 'note', 'old_value' => '', 'new_value' => 'Bring a helmet',
+        ]);
+    }
+
     public function test_destroy_soft_deletes()
     {
         $lesson = Lesson::factory()->create();

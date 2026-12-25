@@ -181,8 +181,8 @@ class LessonController extends ApiController
                     }
                     LessonChange::create([
                         'field' => $key,
-                        'old_value' => $oldLesson[$key],
-                        'new_value' => $change,
+                        'old_value' => $oldLesson[$key] ?? '',
+                        'new_value' => $change ?? '',
                         'lesson_id' => $lesson['id'],
                         'created_at' => now()
                     ]);
